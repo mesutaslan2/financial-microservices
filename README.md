@@ -26,8 +26,8 @@ v
 +-----------------------+
 ## ✨ Öne Çıkan Özellikler
 
-* **Auth Service (Port 8001):** JWT (JSON Web Token) ve Bcrypt parola hashleme ile güvenli kimlik doğrulama.
-* **Transaction Service (Port 8002):** Bakiye ve transfer işlemlerinin yönetimi, asenkron olay fırlatma (event dispatching) altyapısı.
+* **Auth Service (Port 8001):** JWT (JSON Web Token) ve SHA-256 parola özeti ile kimlik doğrulama.
+* **Transaction Service (Port 8002):** Transfer kaydı, arka planda kontrol, işlem durumu sorgulama.
 * **Fraud Service (Port 8003):** Transferleri anlık analiz eden kural tabanlı anomali tespit motoru.
 * **Konteynerleştirme:** Tüm servislerin `Docker` ve `Docker Compose` ile tek komutla orkestre edilmesi.
 * **Sözleşmeli API Dokümantasyonu:** Her mikroservis için bağımsız Swagger UI entegrasyonu.
@@ -40,7 +40,7 @@ v
 | :--- | :--- |
 | **Backend Framework** | Python 3.10, FastAPI |
 | **ORM & Veritabanı** | SQLAlchemy, SQLite |
-| **Güvenlik** | PyJWT, Passlib (Bcrypt) |
+| **Güvenlik** | PyJWT, SHA-256 (hashlib) |
 | **Konteynerizasyon** | Docker, Docker Compose |
 | **İzleme Panel** | Grafana |
 
@@ -57,11 +57,42 @@ cd financial-microservices
 
 # Tüm mikroservisleri ve Grafana'yı başlatın
 docker-compose up --build
-Servis Erişim Adresleri
+```
+
+### Servis Erişim Adresleri
+
 🔑 Auth Service: http://localhost:8001/docs
+
+🖥️ Para Gönder sayfası: http://localhost:8002
 
 💳 Transaction Service: http://localhost:8002/docs
 
 🚨 Fraud Service: http://localhost:8003/docs
 
 📊 Grafana Dashboard: http://localhost:3000 (Kullanıcı: admin / Şifre: admin)
+
+---
+
+## 🔄 İşlem Durumları
+
+| Durum | Anlamı |
+| :--- | :--- |
+| `pending` | Kaydedildi, kontrol sonucu bekleniyor |
+| `approved` | Kontrol edildi, güvenli |
+| `suspicious` | Kontrol edildi, şüpheli (10.000 TL üzeri) |
+| `unchecked` | Fraud servisine 3 denemede ulaşılamadı |
+
+## 🧪 Testler
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
+
+## 🗓️ Staj Sonrası Eklenenler (Aralık 2026)
+
+* Kontrol sonucunun işlem kaydına yazılması
+* İşlem listeleme ve durum sorgulama uç noktaları
+* Fraud servisine ulaşılamazsa yeniden deneme ve kontrolü tekrarlama
+* Tarayıcıdan kullanılan "Para Gönder" sayfası
+* Otomatik testler ve Docker içindeki servis adresinin düzeltilmesi
